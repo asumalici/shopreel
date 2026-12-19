@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopReel</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>ShopReel</h1>
+  <label>Brand <select id="brand"></select></label>
+</header>
+<div class="layout">
+  <aside>
+    <section>
+      <h2>Shopify</h2>
+      <p id="shop" class="status">Not connected: using the public shop pages (slow, can get blocked)</p>
+      <form id="shop-box">
+        <p class="hint">Free, about 10 minutes, never blocked. Shopify Dev Dashboard → create app → scope <code>read_products</code> → install it on your store → copy Client ID and secret.</p>
+        <label>Store domain <input name="store" placeholder="your-store.myshopify.com" autocomplete="off" required></label>
+        <label>Client ID <input name="client_id" autocomplete="off" required></label>
+        <label>Client secret <input name="client_secret" type="password" autocomplete="off" required></label>
+        <button>Connect Shopify</button>
+      </form>
+      <button id="shop-out" class="quiet" hidden>Disconnect Shopify</button>
+      <p id="shop-msg" class="msg" role="status"></p>
+    </section>
+    <section>
+      <h2>Video model</h2>
+      <div id="hf" class="status">Checking Higgsfield…</div>
+      <div class="row">
+        <button id="hf-login">Log in to Higgsfield</button>
+        <button id="hf-logout" class="quiet" hidden>Log out</button>
+      </div>
+      <label>Provider <select id="provider"></select></label>
+      <label id="model-wrap" hidden>Model <select id="model"></select></label>
+      <button id="save-video">Save video setting</button>
+      <p id="video-msg" class="msg" role="status"></p>
+    </section>
+    <section>
+      <h2>Instagram</h2>
+      <p id="ig" class="status">Checking…</p>
+      <form id="ig-form" hidden>
+        <label>Access token <input name="access_token" type="password" autocomplete="off" required></label>
+        <p class="hint">Meta app → Instagram → API setup with Instagram login → Generate token.</p>
+        <label>Cloudinary cloud name <input name="cloud_name" autocomplete="off" required></label>
+        <label>Cloudinary API key <input name="cloud_key" autocomplete="off" required></label>
+        <label>Cloudinary API secret <input name="cloud_secret" type="password" autocomplete="off" required></label>
+        <p class="hint">Cloudinary hosts the file so Instagram can fetch it (free plan is enough).</p>
+        <button>Connect Instagram</button>
+      </form>
+      <button id="ig-out" class="quiet" hidden>Disconnect</button>
+      <p id="ig-msg" class="msg" role="status"></p>
+    </section>
+    <section>
+      <h2>Schedule</h2>
+      <label class="check"><input id="sc-on" type="checkbox"> Post automatically</label>
+      <label>Times (24h, comma separated) <input id="sc-times" placeholder="11:00, 19:00"></label>
+      <fieldset id="sc-days"><legend>Days</legend></fieldset>
+      <label>Max posts per day <input id="sc-max" type="number" min="1" max="25"></label>
+      <label>Post as <select id="sc-format"><option value="reel">Reel</option><option value="post">Picture</option></select></label>
+      <label class="check"><input id="sc-approval" type="checkbox"> Only post drafts I approved</label>
+      <button id="sc-save">Save schedule</button>
+      <p id="sc-msg" class="msg" role="status"></p>
+    </section>
+    <section>
+      <h2>Products</h2>
+      <p class="hint"><span id="pcount">0</span> downloaded</p>
+      <label>Article numbers
+        <textarea id="skus" rows="3" placeholder="AZ-1741, AZ-1645"></textarea>
+      </label>
+      <button id="grab">Download and make drafts</button>
+      <p class="hint">Takes a few minutes: the shop only allows slow downloads. Progress shows under Jobs.</p>
+    </section>
+    <section>
+      <h2>More drafts</h2>
+      <p class="hint">From products already downloaded, newest and priority first.</p>
+      <label>How many <input id="count" type="number" min="1" max="10" value="3"></label>
+      <button id="make">Make drafts</button>
+    </section>
+    <section>
+      <h2>Jobs</h2>
+      <ul id="jobs"></ul>
+    </section>
+  </aside>
+  <main>
+    <p id="empty" class="hint" hidden>No drafts yet. Download products, then make drafts.</p>
+    <div id="cards"></div>
+  </main>
+</div>
+<template id="card-t">
+  <article class="card">
+    <div class="media">
+      <video controls playsinline loop muted></video>
+      <img alt="Feed post preview">
+    </div>
+    <div class="body">
+      <div class="top"><h3></h3><span class="chip"></span></div>
+      <p class="meta"></p>
+      <label>Caption <textarea class="caption" rows="7"></textarea></label>
+      <div class="row">
+        <button class="save">Save caption</button>
+        <button class="video quiet">Make video</button>
+        <button class="approve">Approve</button>
+        <button class="reject quiet">Reject</button>
+        <button class="publish quiet">Post now as Reel</button>
+      </div>
+      <p class="links"></p>
+    </div>
+  </article>
+</template>
+<script src="/static/app.js"></script>
+</body>
+</html>

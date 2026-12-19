@@ -1,0 +1,72 @@
+{
+  "name": "AZURI",
+  "shop": "https://azuri-fashion.com",
+  "instagram": "fashionazuri",
+  "tagline": "All you, beyond trends.",
+  "logo": "brands/azuri_assets/logo.png",
+  "language": "en",
+  "tone": "quiet luxury, confident, minimal. Short lines. Sound like a fashion house, not a discount shop. Good: 'Soft structure. Sharp edges.', 'Outclass the world. AZURI elegance beats the rest.' Bad: puns, rhymes, weather or season clichés ('caramel for cold days'), exclamation marks, 'must-have', 'obsessed'. Max 1 emoji, usually none.",
+  "audience": "women in Germany and the EU",
+  "cta": "Link in Bio",
+  "hashtags_always": [
+    "#azuri",
+    "#azurifashion"
+  ],
+  "offers": [
+    "Free shipping across the EU",
+    "30-day returns",
+    "Pay with PayPal, Klarna, Apple Pay or Google Pay",
+    "Pay later with Klarna",
+    "New pieces every Friday"
+  ],
+  "rules": [
+    "Prices allowed, but exactly as in the shop (format like 52,99 €)",
+    "No discount codes exist: never mention codes, sales or percentages off"
+  ],
+  "priority_products": {
+    "running_in_meta_ads": [
+      "AZ-1741",
+      "AZ-1645",
+      "AZ-1481",
+      "AZ-1675"
+    ],
+    "own_photos_videos_exist": [
+      "AZ-1552",
+      "AZ-1592",
+      "AZ-1549",
+      "AZ-2042",
+      "AZ-1527"
+    ]
+  },
+  "visual": {
+    "background": "#000000",
+    "text": "#E8E6E3",
+    "accent": "#B9B4AE",
+    "heading_font": "brands/azuri_assets/fonts/Belleza-Regular.ttf",
+    "body_font": "brands/azuri_assets/fonts/Lato-Regular.ttf"
+  },
+  "schedule": {
+    "enabled": false,
+    "times": [
+      "11:00",
+      "19:00"
+    ],
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "max_per_day": 2,
+    "format": "reel",
+    "require_approval": true
+  },
+  "notes": "Owner originally asked for German only; switched to English on 2026-12-19 to match the account's existing captions.",
+  "video": {
+    "provider": "zoom",
+    "model": ""
+  }
+}

@@ -1,0 +1,7 @@
+.venv/
+tools/
+products/
+drafts/
+.secrets/
+__pycache__/
+*.pyc
