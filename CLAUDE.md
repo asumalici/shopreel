@@ -17,6 +17,9 @@ First brand: AZURI (azuri-fashion.com, @fashionazuri). Roadmap and history: `PRO
 4. `render.py <brand>`: `reel.mp4` (1080x1920, clip or slow zoom, logo end card) and `post.jpg` (1080x1350).
 5. `posting.py`: Instagram connection (`.secrets/<brand>.json`), publishing via `src/publish.py`, and the schedule.
 6. `app.py` + `static/`: FastAPI web UI on 127.0.0.1:8765 and the scheduler thread (checks every 30 s).
+   UI: three views (Drafts, Schedule, Connections) in plain HTML/CSS/JS, font bundled in `static/fonts`. The stage takes its
+   background from the garment's colour (`garmentColour` in `app.js`). `renderWeek` previews the queue: keep it in step with
+   `next_in_queue` in `posting.py`.
 
 ## Rules that came from the owner. Keep them.
 - Captions in English (`language` in the brand file). Quiet luxury tone: no puns, rhymes, season clichés,

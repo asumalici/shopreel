@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,109 +7,165 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<header>
-  <h1>ShopReel</h1>
-  <label>Brand <select id="brand"></select></label>
+<header class="bar">
+  <span class="logo">ShopReel</span>
+  <nav aria-label="Main">
+    <a href="#drafts">Drafts</a>
+    <a href="#schedule">Schedule</a>
+    <a href="#connections">Connections</a>
+  </nav>
+  <div class="bar-end">
+    <label class="brand"><span class="sr">Brand</span><select id="brand"></select></label>
+    <button id="jobs-open" class="quiet" popovertarget="jobs-pop">Jobs</button>
+    <button id="add-open">Add products</button>
+  </div>
 </header>
-<div class="layout">
-  <aside>
-    <section>
-      <h2>Shopify</h2>
-      <p id="shop" class="status">Not connected: using the public shop pages (slow, can get blocked)</p>
-      <form id="shop-box">
-        <p class="hint">Free, about 10 minutes, never blocked. Shopify Dev Dashboard → create app → scope <code>read_products</code> → install it on your store → copy Client ID and secret.</p>
-        <label>Store domain <input name="store" placeholder="your-store.myshopify.com" autocomplete="off" required></label>
-        <label>Client ID <input name="client_id" autocomplete="off" required></label>
-        <label>Client secret <input name="client_secret" type="password" autocomplete="off" required></label>
-        <button>Connect Shopify</button>
-      </form>
-      <button id="shop-out" class="quiet" hidden>Disconnect Shopify</button>
-      <p id="shop-msg" class="msg" role="status"></p>
-    </section>
-    <section>
-      <h2>Video model</h2>
-      <div id="hf" class="status">Checking Higgsfield…</div>
-      <div class="row">
-        <button id="hf-login">Log in to Higgsfield</button>
-        <button id="hf-logout" class="quiet" hidden>Log out</button>
-      </div>
-      <label>Provider <select id="provider"></select></label>
-      <label id="model-wrap" hidden>Model <select id="model"></select></label>
-      <button id="save-video">Save video setting</button>
-      <p id="video-msg" class="msg" role="status"></p>
-    </section>
-    <section>
-      <h2>Instagram</h2>
-      <p id="ig" class="status">Checking…</p>
-      <form id="ig-form" hidden>
-        <label>Access token <input name="access_token" type="password" autocomplete="off" required></label>
-        <p class="hint">Meta app → Instagram → API setup with Instagram login → Generate token.</p>
-        <label>Cloudinary cloud name <input name="cloud_name" autocomplete="off" required></label>
-        <label>Cloudinary API key <input name="cloud_key" autocomplete="off" required></label>
-        <label>Cloudinary API secret <input name="cloud_secret" type="password" autocomplete="off" required></label>
-        <p class="hint">Cloudinary hosts the file so Instagram can fetch it (free plan is enough).</p>
-        <button>Connect Instagram</button>
-      </form>
-      <button id="ig-out" class="quiet" hidden>Disconnect</button>
-      <p id="ig-msg" class="msg" role="status"></p>
-    </section>
-    <section>
-      <h2>Schedule</h2>
-      <label class="check"><input id="sc-on" type="checkbox"> Post automatically</label>
-      <label>Times (24h, comma separated) <input id="sc-times" placeholder="11:00, 19:00"></label>
-      <fieldset id="sc-days"><legend>Days</legend></fieldset>
+
+<div id="jobs-pop" popover>
+  <h2>Jobs</h2>
+  <ul id="jobs"></ul>
+</div>
+
+<main>
+  <!-- Drafts -->
+  <div id="view-drafts" class="view" hidden>
+    <div id="empty" class="empty" hidden>
+      <h1>No drafts yet</h1>
+      <p>Enter article numbers from the shop. ShopReel downloads the photos, writes the captions and renders a Reel and a picture for each product.</p>
+      <button id="empty-add">Add products</button>
+    </div>
+    <div id="studio" class="studio" hidden>
+      <section class="stage" aria-label="Preview">
+        <div class="set">
+          <div class="set-text">
+            <h1 id="title"></h1>
+            <p id="made"></p>
+          </div>
+          <img id="picture" alt="">
+          <video id="reel" controls playsinline loop muted></video>
+        </div>
+        <div class="baseline"><span id="sku"></span><i></i><span id="price"></span></div>
+      </section>
+      <section class="editor" aria-label="Caption and posting">
+        <div class="editor-head">
+          <span id="status" class="state"></span>
+          <a id="shop-link" target="_blank" rel="noopener">Product in shop</a>
+        </div>
+        <p id="warn" class="warn" hidden></p>
+        <label for="caption">Caption</label>
+        <textarea id="caption" spellcheck="true" lang="en"></textarea>
+        <div class="under-caption"><p id="tags"></p><span id="chars"></span></div>
+        <div id="actions" class="actions">
+          <button id="approve">Approve</button>
+          <button id="save" class="quiet">Save caption</button>
+          <button id="reject" class="quiet">Reject</button>
+          <button id="video" class="quiet">Make video</button>
+          <button id="publish" class="quiet">Post now as Reel</button>
+        </div>
+      </section>
+      <div id="strip" class="strip" role="group" aria-label="All drafts"></div>
+    </div>
+  </div>
+
+  <!-- Schedule -->
+  <div id="view-schedule" class="view page" hidden>
+    <div class="page-head">
+      <h1 id="week-title">Next 7 days</h1>
+      <p id="week-note"></p>
+    </div>
+    <div id="week" class="week"></div>
+    <form id="sc-form" class="sc">
+      <label class="check"><input id="sc-on" type="checkbox" role="switch"> Post automatically</label>
+      <label class="check"><input id="sc-approval" type="checkbox"> Only post drafts I approved</label>
+      <label>Times, 24h, comma separated <input id="sc-times" placeholder="11:00, 19:00"></label>
       <label>Max posts per day <input id="sc-max" type="number" min="1" max="25"></label>
       <label>Post as <select id="sc-format"><option value="reel">Reel</option><option value="post">Picture</option></select></label>
-      <label class="check"><input id="sc-approval" type="checkbox"> Only post drafts I approved</label>
-      <button id="sc-save">Save schedule</button>
-      <p id="sc-msg" class="msg" role="status"></p>
-    </section>
-    <section>
-      <h2>Products</h2>
-      <p class="hint"><span id="pcount">0</span> downloaded</p>
-      <label>Article numbers
-        <textarea id="skus" rows="3" placeholder="AZ-1741, AZ-1645"></textarea>
-      </label>
-      <button id="grab">Download and make drafts</button>
-      <p class="hint">Takes a few minutes: the shop only allows slow downloads. Progress shows under Jobs.</p>
-    </section>
-    <section>
-      <h2>More drafts</h2>
-      <p class="hint">From products already downloaded, newest and priority first.</p>
-      <label>How many <input id="count" type="number" min="1" max="10" value="3"></label>
-      <button id="make">Make drafts</button>
-    </section>
-    <section>
-      <h2>Jobs</h2>
-      <ul id="jobs"></ul>
-    </section>
-  </aside>
-  <main>
-    <p id="empty" class="hint" hidden>No drafts yet. Download products, then make drafts.</p>
-    <div id="cards"></div>
-  </main>
-</div>
-<template id="card-t">
-  <article class="card">
-    <div class="media">
-      <video controls playsinline loop muted></video>
-      <img alt="Feed post preview">
+      <fieldset id="sc-days"><legend>Days</legend></fieldset>
+      <div class="sc-save"><button id="sc-save">Save schedule</button><p id="sc-msg" class="msg" role="status"></p></div>
+    </form>
+  </div>
+
+  <!-- Connections -->
+  <div id="view-connections" class="view page" hidden>
+    <div class="page-head">
+      <h1>Connections</h1>
+      <p>Keys are stored on this computer only</p>
     </div>
-    <div class="body">
-      <div class="top"><h3></h3><span class="chip"></span></div>
-      <p class="meta"></p>
-      <label>Caption <textarea class="caption" rows="7"></textarea></label>
-      <div class="row">
-        <button class="save">Save caption</button>
-        <button class="video quiet">Make video</button>
-        <button class="approve">Approve</button>
-        <button class="reject quiet">Reject</button>
-        <button class="publish quiet">Post now as Reel</button>
+    <section class="conn">
+      <div>
+        <h2>Shopify</h2>
+        <p id="shop" class="state">Checking…</p>
+        <p class="hint">Free, about 10 minutes, never blocked. In the Shopify Dev Dashboard, create an app with the scope <code>read_products</code>, install it on your store, then copy the Client ID and secret.</p>
       </div>
-      <p class="links"></p>
-    </div>
-  </article>
-</template>
+      <div>
+        <form id="shop-box" hidden>
+          <label>Store domain <input name="store" placeholder="your-store.myshopify.com" autocomplete="off" required></label>
+          <label>Client ID <input name="client_id" autocomplete="off" required></label>
+          <label>Client secret <input name="client_secret" type="password" autocomplete="off" required></label>
+          <button>Connect Shopify</button>
+        </form>
+        <button id="shop-out" class="quiet" hidden>Disconnect Shopify</button>
+        <p id="shop-msg" class="msg" role="status"></p>
+      </div>
+    </section>
+    <section class="conn">
+      <div>
+        <h2>Instagram</h2>
+        <p id="ig" class="state">Checking…</p>
+        <p class="hint">For the token, open your Meta app, then Instagram, API setup with Instagram login, Generate token. Cloudinary hosts the file so Instagram can fetch it. The free plan is enough.</p>
+      </div>
+      <div>
+        <form id="ig-form" hidden>
+          <label>Access token <input name="access_token" type="password" autocomplete="off" required></label>
+          <label>Cloudinary cloud name <input name="cloud_name" autocomplete="off" required></label>
+          <label>Cloudinary API key <input name="cloud_key" autocomplete="off" required></label>
+          <label>Cloudinary API secret <input name="cloud_secret" type="password" autocomplete="off" required></label>
+          <button>Connect Instagram</button>
+        </form>
+        <button id="ig-out" class="quiet" hidden>Disconnect Instagram</button>
+        <p id="ig-msg" class="msg" role="status"></p>
+      </div>
+    </section>
+    <section class="conn">
+      <div>
+        <h2>Video model</h2>
+        <p id="hf" class="state">Checking…</p>
+        <p class="hint">The built-in zoom is free. Higgsfield makes real video from the product photo and uses your subscription credits.</p>
+      </div>
+      <div>
+        <form id="video-form">
+          <label>Provider <select id="provider"></select></label>
+          <label id="model-wrap" hidden>Model <select id="model"></select></label>
+          <button id="save-video">Save video setting</button>
+        </form>
+        <button id="hf-login" class="quiet" hidden>Log in to Higgsfield</button>
+        <button id="hf-logout" class="quiet" hidden>Log out of Higgsfield</button>
+        <p id="video-msg" class="msg" role="status"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="add" aria-labelledby="add-title">
+  <div class="dialog-head"><h2 id="add-title">Add products</h2><button class="quiet" data-close>Close</button></div>
+  <form id="grab-form">
+    <label>Article numbers <textarea id="skus" rows="3" placeholder="AZ-1741, AZ-1645" required></textarea></label>
+    <p class="hint">Takes a few minutes, the shop only allows slow downloads</p>
+    <button id="grab">Download and make drafts</button>
+  </form>
+  <form id="make-form">
+    <label><span>Or draft from the <span id="pcount">0</span> products already downloaded</span> <input id="count" type="number" min="1" max="10" value="3" required></label>
+    <button id="make" class="quiet">Make drafts</button>
+  </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Post to Instagram now?</h2>
+  <p id="confirm-text"></p>
+  <div class="actions"><button id="confirm-yes">Post now as Reel</button><button class="quiet" data-close autofocus>Cancel</button></div>
+</dialog>
+
+<p id="toast" role="status" popover="manual"></p>
 <script src="/static/app.js"></script>
 </body>
 </html>

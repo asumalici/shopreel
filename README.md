@@ -80,7 +80,7 @@ The browser opens **http://127.0.0.1:8765**.
 
 ## Connect your accounts
 
-All connections are in the left column of the app. Keys are saved in the `.secrets` folder on your computer and never shown again in the browser. Never send this folder to anyone.
+All connections are on the **Connections** page of the app. Keys are saved in the `.secrets` folder on your computer and never shown again in the browser. Never send this folder to anyone.
 
 ### Shopify (recommended, about 10 minutes)
 Without this, ShopReel reads the public shop pages. Shopify blocks that after many downloads (you then have to wait 10–15 minutes). With the API it is fast and never blocked.
@@ -116,20 +116,20 @@ The token lasts about **60 days**. Then generate a new one and connect again.
 
 ## Daily use
 
-1. **Products** box: type article numbers, e.g. `AZ-1118, AZ-1676`, then **Download and make drafts**.
+1. Click **Add products** and type article numbers, e.g. `AZ-1118, AZ-1676`, then **Download and make drafts**.
    The progress shows under **Jobs** (click a job to see details).
-2. The drafts appear on the right: the Reel (press play), the picture, and the caption.
+2. The drafts appear in the strip at the bottom. Click one (or use the arrow keys) to see its Reel, picture and caption.
 3. Edit the caption if you want, then **Save caption**.
 4. **Approve** what may be posted, **Reject** what may not.
 5. **Post now as Reel** posts immediately, or leave it to the schedule.
 
-**More drafts** makes drafts from products already downloaded (priority products first).
+**Make drafts** (also under **Add products**) makes drafts from products already downloaded (priority products first).
 
 ---
 
 ## Automatic posting (schedule)
 
-Box **Schedule**:
+Page **Schedule**. It also shows which draft is planned for which slot in the next 7 days:
 
 | Setting | Meaning |
 |---|---|
