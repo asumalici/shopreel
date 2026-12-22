@@ -2,7 +2,7 @@
 
 Add a provider by adding an entry to PROVIDERS and a function with the same signature.
 """
-import json, os, re, subprocess
+import json, os, random, re, subprocess
 from pathlib import Path
 
 import requests
@@ -42,6 +42,21 @@ def higgsfield_models():
     return [m for m in out if m["id"]]
 
 
+COLOR_SHIFT_CHANCE = 0.5  # share of Higgsfield videos where the garment changes colour mid-video
+
+
+def color_shift(brief, rng=random):
+    """Sometimes add a mid-video colour change to one of the product's real other colours.
+    Returns (prompt, new colour or None)."""
+    others = [c for c in brief.get("other_colors") or [] if c.strip().lower() != brief.get("photo_color", "").lower()]
+    if not others or rng.random() >= COLOR_SHIFT_CHANCE:
+        return brief["video_prompt"], None
+    to = rng.choice(others)
+    return (brief["video_prompt"] + f" Exception to keeping the colour: halfway through, the garment's colour"
+            f" magically transforms from {brief.get('photo_color') or 'its colour'} to {to} in one smooth, shimmering"
+            f" wave that sweeps across the fabric, then stays {to}. Cut, fabric, fit and details stay exactly the same."), to
+
+
 def higgsfield_clip(model, photo, prompt, out):
     # shortcut: passes only prompt + start image; per-model params (duration, aspect) use the model defaults.
     # Run `higgsfield model get <model>` to add more once we know which model we keep.
@@ -68,3 +83,14 @@ PROVIDERS = {
     "zoom": {"name": "Built-in zoom (free)", "make": zoom_clip},
     "higgsfield": {"name": "Higgsfield (subscription)", "make": higgsfield_clip},
 }
+
+
+if __name__ == "__main__":
+    b = {"video_prompt": "Slow push-in.", "photo_color": "white", "other_colors": ["White", "red"]}
+    class Always:
+        random = staticmethod(lambda: 0.0)
+        choice = staticmethod(lambda xs: xs[0])
+    prompt, to = color_shift(b, Always)
+    assert to == "red" and "from white to red" in prompt  # never "changes" to the colour it already has
+    assert color_shift({"video_prompt": "x", "other_colors": []}) == ("x", None)
+    print("ok")

@@ -187,10 +187,13 @@ def make_video(handle: str):
     provider = video_models.PROVIDERS[setting["provider"]]
 
     def clip():
-        info = provider["make"](setting["model"], folder / "photo.jpg", brief["video_prompt"], folder / "clip.mp4")
-        brief["video"] = {**setting, **{k: v for k, v in info.items() if k == "url"}}
+        prompt, new_color = (video_models.color_shift(brief) if setting["provider"] == "higgsfield"
+                             else (brief["video_prompt"], None))
+        info = provider["make"](setting["model"], folder / "photo.jpg", prompt, folder / "clip.mp4")
+        brief["video"] = {**setting, **{k: v for k, v in info.items() if k == "url"}, "color_shift": new_color}
         (folder / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2))
-        return f"video from {provider['name']} {setting['model']}".strip()
+        shift = f", colour shift to {new_color}" if new_color else ""
+        return f"video from {provider['name']} {setting['model']}{shift}".strip()
 
     return run_job(f"Video for {brief['title'][:40]}", [clip, script("render.py", brief["brand"], "--only", handle)])
 

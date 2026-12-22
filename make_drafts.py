@@ -7,19 +7,24 @@ Runs on the Claude subscription (`claude -p`), not the paid API.
 import argparse, html, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
+from PIL import Image
+
 from render import price_de
 
 ROOT = Path(__file__).parent
 
 SCHEMA = {
     "type": "object",
-    "required": ["best_photo", "photo_reason", "caption", "hashtags", "video_prompt"],
+    "required": ["best_photo", "photo_reason", "caption", "hashtags", "video_prompt", "photo_color", "other_colors"],
     "properties": {
         "best_photo": {"type": "string", "description": "file name of the chosen photo"},
         "photo_reason": {"type": "string"},
         "caption": {"type": "string"},
         "hashtags": {"type": "array", "items": {"type": "string"}, "maxItems": 8},
         "video_prompt": {"type": "string", "description": "English prompt for an image-to-video model"},
+        "photo_color": {"type": "string", "description": "English name of the garment's colour in the chosen photo"},
+        "other_colors": {"type": "array", "items": {"type": "string"}, "maxItems": 6,
+                         "description": "English names of the product's other colour options"},
     },
 }
 
@@ -51,7 +56,10 @@ Description: {plain(product['description_html'])[:1500]}
    The product data is in German: translate it naturally, never copy German words into the caption.
    End the caption with the CTA "{brand['cta']}". Always include {' '.join(brand['hashtags_always'])}.
 3. video_prompt: describe subtle, realistic motion for the chosen photo (camera move, fabric, model pose).
-   The product must stay unchanged: same colour, cut and details."""
+   The product must stay unchanged: same colour, cut and details.
+4. photo_color: the garment's colour in the chosen photo, in plain English (e.g. "white").
+   other_colors: the product's other colour options from the data above, in plain English, only clearly
+   different ones (skip near-duplicates like "Braun 2"), at most 6. Empty if the product has one colour."""
     claude = shutil.which("claude")  # full path, so it also works on Windows (claude.cmd)
     if not claude:
         raise RuntimeError("Claude Code is not installed or not on PATH")
@@ -105,7 +113,8 @@ def main():
             print(f"  failed: {e}", file=sys.stderr)
             continue
         out.mkdir(parents=True, exist_ok=True)
-        shutil.copy(p["dir"] / brief["best_photo"], out / ("photo" + Path(brief["best_photo"]).suffix))
+        # render, video and app all read photo.jpg, and the shop may serve .webp/.png
+        Image.open(p["dir"] / brief["best_photo"]).convert("RGB").save(out / "photo.jpg", quality=95)
         brief |= {"brand": a.brand, "product_url": p["url"], "title": p["title"], "price": p["price"], "status": "draft"}
         (out / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2))
         made += 1

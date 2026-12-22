@@ -14,6 +14,8 @@ First brand: AZURI (azuri-fashion.com, @fashionazuri). Roadmap and history: `PRO
 3. `video_models.py`: providers. `zoom` = free built-in. `higgsfield` = official Higgsfield CLI in `tools/`
    (subscription credits, `higgsfield generate create <model> --start-image photo --wait --json`) → `clip.mp4`.
    Add a provider = add a function + an entry in `PROVIDERS`.
+   Higgsfield only: `color_shift` gives a `COLOR_SHIFT_CHANCE` (50%) chance that the garment changes mid-video to one of
+   the product's real other colours (`photo_color` / `other_colors` in the brief, written by the draft step).
 4. `render.py <brand>`: `reel.mp4` (1080x1920, clip or slow zoom, logo end card) and `post.jpg` (1080x1350).
 5. `posting.py`: Instagram connection (`.secrets/<brand>.json`), publishing via `src/publish.py`, and the schedule.
 6. `app.py` + `static/`: FastAPI web UI on 127.0.0.1:8765 and the scheduler thread (checks every 30 s).
